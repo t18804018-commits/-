@@ -3,71 +3,188 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kakeibo</title>
+    <title>Kakeibo Premium</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; width: 100%; background: #10b981; color: white; border: none; padding: 14px; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; text-align: center; box-shadow: 0 4px 12px rgba(16,185,129,0.2); transition: all 0.2s; }
+        .btn:active { transform: scale(0.98); background: #059669; }
+        /* カレンダー用スタイル */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+        .cal-day { padding: 10px 0; border-radius: 8px; font-size: 12px; cursor: pointer; background: #1e293b; }
+        .cal-day.active { background: #3b82f6; font-weight: bold; }
+        .cal-header { font-weight: bold; color: #94a3b8; font-size: 12px; margin-bottom: 8px; }
+    </style>
 </head>
-<body style="margin:0; padding:0;">
-    <div id="app" style="font-family:sans-serif; background:#0f172a; min-height:100vh; color:white; padding:15px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-sizing:border-box;">
-        <div id="login-card" style="background:white; color:#334155; padding:30px; border-radius:12px; max-width:400px; width:100%; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); box-sizing:border-box;">
-            <h1 style="color:#059669; margin-bottom:10px; font-size:28px;">Kakeibo</h1>
-            <p style="color:#64748b; font-size:14px; margin-bottom:20px;">かしこく続ける、毎日の家計簿</p>
-            <div style="text-align:left; margin-bottom:15px;">
-                <label style="font-size:12px; font-weight:bold; color:#475569;">メールアドレス</label>
-                <input type="email" value="user@example.com" style="width:100%; padding:10px; margin-top:5px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
-            </div>
-            <div style="text-align:left; margin-bottom:20px;">
-                <label style="font-size:12px; font-weight:bold; color:#475569;">パスワード</label>
-                <input type="password" value="******" style="width:100%; padding:10px; margin-top:5px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
-            </div>
-            <button onclick="showDashboard()" style="width:100%; background:#059669; color:white; border:none; padding:12px; border-radius:6px; font-weight:bold; font-size:16px; cursor:pointer;">
-                🔑 サインイン
-            </button>
-        </div>
+<body>
 
-        <div id="dashboard" style="display:none; max-width:500px; width:100%; box-sizing:border-box;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; width:100%;">
-                <h2 style="margin:0; font-size:22px; color:#34d399;">📊 マイ家計簿</h2>
-            </div>
-            <div style="background:#1e293b; padding:20px; border-radius:12px; margin-bottom:20px; border:1px solid #334155;">
-                <p style="color:#94a3b8; font-size:14px; margin:0;">今月の総支出</p>
-                <h3 style="font-size:32px; margin:5px 0 15px 0; color:#f43f5e;">¥42,800</h3>
-                <p style="font-size:12px; color:#94a3b8; margin-bottom:5px;">支出の内訳</p>
-                <div style="display:flex; height:24px; border-radius:6px; overflow:hidden; font-size:11px; font-weight:bold; text-align:center; line-height:24px;">
-                    <div style="background:#3b82f6; width:50%;">食費 50%</div>
-                    <div style="background:#eab308; width:30%;">日用品 30%</div>
-                    <div style="background:#ec4899; width:20%;">その他 20%</div>
-                </div>
-            </div>
-            <div style="background:#1e293b; padding:20px; border-radius:12px; text-align:center; border:1px solid #334155;">
-                <p style="margin-top:0; color:#cbd5e1; font-size:14px;">レシートを撮影するとAIが自動で家計簿に入力します</p>
-                <label style="display:inline-block; background:#10b981; color:white; padding:14px 24px; border-radius:8px; font-weight:bold; font-size:16px; cursor:pointer; width:80%; box-sizing:border-box; box-shadow:0 4px 12px rgba(16,185,129,0.3);">
-                    📷 レシートを撮影・選択
-                    <input type="file" accept="image/*" capture="environment" onchange="previewReceipt(this)" style="display:none;">
-                </label>
-            </div>
-            <div id="receipt-zone" style="display:none; margin-top:20px; background:#1e293b; padding:15px; border-radius:12px; text-align:center;">
-                <p style="color:#34d399; font-weight:bold; font-size:14px; margin-top:0;">解析が完了しました！</p>
-                <img id="receipt-img" style="max-width:100%; max-height:200px; border-radius:6px; margin-bottom:10px;">
-                <div style="background:#0f172a; padding:10px; border-radius:6px; text-align:left; font-size:13px; color:#cbd5e1;">
-                    📌 <strong>自動入力された内容:</strong><br>
-                    ・店舗: ○○スーパー<br>
-                    ・合計金額: ¥1,280<br>
-                    ・分類: 食費
-                </div>
-            </div>
+    <div id="login-screen" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: white; color: #334155; padding: 35px; border-radius: 20px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);">
+            <h1 style="color: #059669; margin: 0 0 5px 0; font-size: 32px; letter-spacing: -1px;">Kakeibo</h1>
+            <p style="color: #64748b; font-size: 14px; margin: 0 0 30px 0;">スマートに可視化する実学家計簿</p>
+            <button onclick="login()" class="btn">🔑 サインイン</button>
         </div>
     </div>
 
+    <div id="main-app" style="display: none; padding: 15px; max-width: 600px; margin: 0 auto; padding-bottom: 60px;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; margin-bottom: 20px;">
+            <h2 style="margin: 0; font-size: 24px; color: #34d399;">📊 資産統合ボード</h2>
+            <span style="background: #334155; padding: 6px 12px; border-radius: 20px; font-size: 12px;">デモモード</span>
+        </div>
+
+        <div class="card">
+            <h3 style="margin: 0 0 15px 0; font-size: 16px; color: #94a3b8;">⚖️ バランスシート（純資産）</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div>
+                    <p style="margin:0; font-size:12px; color:#34d399;">総資産（貯金・投資）</p>
+                    <p style="margin:5px 0 0 0; font-size:22px; font-weight:bold; color:#10b981;">¥3,450,000</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="margin:0; font-size:12px; color:#f43f5e;">負債（クレカ・ローン）</p>
+                    <p style="margin:5px 0 0 0; font-size:22px; font-weight:bold; color:#f43f5e;">¥120,000</p>
+                </div>
+            </div>
+            <div style="max-height: 160px; position: relative; margin: 0 auto;">
+                <canvas id="assetChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="cal-title" style="margin: 0 0 15px 0; font-size: 16px; color: #94a3b8;">📅 2026年 6月 支出動向</h3>
+            <div class="calendar-grid cal-header">
+                <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+            </div>
+            <div class="calendar-grid" id="calendar-days">
+                </div>
+            <div id="day-detail" style="margin-top: 15px; padding: 12px; background: #0f172a; border-radius: 10px; font-size: 13px; display: none;">
+                <strong id="selected-date" style="color: #38bdf8;"></strong>の支出: <span id="selected-amount" style="font-weight:bold; color:#f43f5e;"></span>
+            </div>
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <h3 style="margin: 0 0 10px 0; font-size: 16px; color: #94a3b8; text-align: left;">📷 AIレシート自動解析</h3>
+            <p style="font-size: 13px; color: #94a3b8; margin: 0 0 15px 0; text-align: left;">レシートを撮影すると、自動でカレンダーとグラフに即時反映されます。</p>
+            
+            <label class="btn" style="background: #3b82f6;">
+                📸 レシートを撮影する
+                <input type="file" accept="image/*" capture="environment" onchange="processReceipt(this)" style="display: none;">
+            </label>
+
+            <div id="receipt-preview" style="display: none; margin-top: 15px; text-align: left; background: #0f172a; padding: 15px; border-radius: 12px;">
+                <p style="color: #10b981; font-weight: bold; font-size: 14px; margin: 0 0 10px 0;">解析成功！</p>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <img id="receipt-img" style="width: 70px; hieght: 90px; object-fit: cover; border-radius: 6px; border: 1px solid #334155;">
+                    <div style="font-size: 13px; color: #cbd5e1; line-height: 1.5;">
+                        <strong>購入店舗:</strong> スーパーマート<br>
+                        <strong>合計金額:</strong> <span style="color:#f43f5e; font-weight:bold;">¥3,980</span><br>
+                        <strong>分類項目:</strong> 食費 (自動分類)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
     <script>
-        function showDashboard() {
-            document.getElementById('login-card').style.display = 'none';
-            document.getElementById('dashboard').style.display = 'block';
+        // 画面切り替え
+        function login() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            initChart();
+            initCalendar();
         }
-        function previewReceipt(input) {
+
+        // 本物のグラフ（Chart.js）の最適化描画
+        let chart;
+        function initChart() {
+            const ctx = document.getElementById('assetChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['現預金', '投資信託', 'クレカ負債'],
+                    datasets: [{
+                        data: [2100000, 1350000, 120000],
+                        backgroundColor: ['#10b981', '#3b82f6', '#f43f5e'],
+                        borderWidth: 0,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#334155' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { grid: { display: false }, ticks: { color: '#f8fafc', font: { size: 12, weight: 'bold' } } }
+                    }
+                }
+            });
+        }
+
+        // カレンダーの自動生成とデータ埋め込み
+        const dummyExpenses = {
+            10: '¥2,400 (日用品)',
+            15: '¥5,800 (交際費)',
+            22: '¥3,980 (食費)'
+        };
+
+        function initCalendar() {
+            const grid = document.getElementById('calendar-days');
+            grid.innerHTML = '';
+            // 2026年6月は月曜日(1日)からスタートするための空白
+            grid.innerHTML += '<div></div>'; 
+
+            for(let i = 1; i <= 30; i++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'cal-day';
+                dayEl.innerText = i;
+                
+                // 特定の日付に色をつけて分かりやすく可視化
+                if(dummyExpenses[i]) {
+                    dayEl.style.borderBottom = '3px solid #f43f5e';
+                    dayEl.style.color = '#f43f5e';
+                }
+
+                dayEl.onclick = () => {
+                    document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active'));
+                    dayEl.classList.add('active');
+                    showDetail(i);
+                };
+                grid.appendChild(dayEl);
+            }
+        }
+
+        function showDetail(day) {
+            const detail = document.getElementById('day-detail');
+            const dateStr = document.getElementById('selected-date');
+            const amountStr = document.getElementById('selected-amount');
+            
+            detail.style.display = 'block';
+            dateStr.innerText = `6月${day}日`;
+            amountStr.innerText = dummyExpenses[day] ? dummyExpenses[day] : '¥0 (支出なし)';
+        }
+
+        // カメラ撮影後の連動処理
+        function processReceipt(input) {
             if (input.files && input.files[0]) {
-                var reader = new FileReader();
+                const reader = new FileReader();
                 reader.onload = function(e) {
+                    // 画像を表示
                     document.getElementById('receipt-img').src = e.target.result;
-                    document.getElementById('receipt-zone').style.display = 'block';
+                    document.getElementById('receipt-preview').style.display = 'block';
+                    
+                    // カレンダーの22日に支出を追加してグラフを動かす
+                    dummyExpenses[22] = '¥3,980 (食費)';
+                    initCalendar();
+                    showDetail(22);
+                    
+                    // 負債（クレカ）のグラフを少し増やしてリアルタイム連動を演出
+                    chart.data.datasets[0].data[2] = 123980;
+                    chart.update();
                 }
                 reader.readAsDataURL(input.files[0]);
             }
