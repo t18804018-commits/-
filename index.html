@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kakeibo</title>
+</head>
+<body style="margin:0; padding:0;">
+    <div id="app" style="font-family:sans-serif; background:#0f172a; min-height:100vh; color:white; padding:15px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-sizing:border-box;">
+        <div id="login-card" style="background:white; color:#334155; padding:30px; border-radius:12px; max-width:400px; width:100%; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); box-sizing:border-box;">
+            <h1 style="color:#059669; margin-bottom:10px; font-size:28px;">Kakeibo</h1>
+            <p style="color:#64748b; font-size:14px; margin-bottom:20px;">かしこく続ける、毎日の家計簿</p>
+            <div style="text-align:left; margin-bottom:15px;">
+                <label style="font-size:12px; font-weight:bold; color:#475569;">メールアドレス</label>
+                <input type="email" value="user@example.com" style="width:100%; padding:10px; margin-top:5px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
+            </div>
+            <div style="text-align:left; margin-bottom:20px;">
+                <label style="font-size:12px; font-weight:bold; color:#475569;">パスワード</label>
+                <input type="password" value="******" style="width:100%; padding:10px; margin-top:5px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
+            </div>
+            <button onclick="showDashboard()" style="width:100%; background:#059669; color:white; border:none; padding:12px; border-radius:6px; font-weight:bold; font-size:16px; cursor:pointer;">
+                🔑 サインイン
+            </button>
+        </div>
+
+        <div id="dashboard" style="display:none; max-width:500px; width:100%; box-sizing:border-box;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; width:100%;">
+                <h2 style="margin:0; font-size:22px; color:#34d399;">📊 マイ家計簿</h2>
+            </div>
+            <div style="background:#1e293b; padding:20px; border-radius:12px; margin-bottom:20px; border:1px solid #334155;">
+                <p style="color:#94a3b8; font-size:14px; margin:0;">今月の総支出</p>
+                <h3 style="font-size:32px; margin:5px 0 15px 0; color:#f43f5e;">¥42,800</h3>
+                <p style="font-size:12px; color:#94a3b8; margin-bottom:5px;">支出の内訳</p>
+                <div style="display:flex; height:24px; border-radius:6px; overflow:hidden; font-size:11px; font-weight:bold; text-align:center; line-height:24px;">
+                    <div style="background:#3b82f6; width:50%;">食費 50%</div>
+                    <div style="background:#eab308; width:30%;">日用品 30%</div>
+                    <div style="background:#ec4899; width:20%;">その他 20%</div>
+                </div>
+            </div>
+            <div style="background:#1e293b; padding:20px; border-radius:12px; text-align:center; border:1px solid #334155;">
+                <p style="margin-top:0; color:#cbd5e1; font-size:14px;">レシートを撮影するとAIが自動で家計簿に入力します</p>
+                <label style="display:inline-block; background:#10b981; color:white; padding:14px 24px; border-radius:8px; font-weight:bold; font-size:16px; cursor:pointer; width:80%; box-sizing:border-box; box-shadow:0 4px 12px rgba(16,185,129,0.3);">
+                    📷 レシートを撮影・選択
+                    <input type="file" accept="image/*" capture="environment" onchange="previewReceipt(this)" style="display:none;">
+                </label>
+            </div>
+            <div id="receipt-zone" style="display:none; margin-top:20px; background:#1e293b; padding:15px; border-radius:12px; text-align:center;">
+                <p style="color:#34d399; font-weight:bold; font-size:14px; margin-top:0;">解析が完了しました！</p>
+                <img id="receipt-img" style="max-width:100%; max-height:200px; border-radius:6px; margin-bottom:10px;">
+                <div style="background:#0f172a; padding:10px; border-radius:6px; text-align:left; font-size:13px; color:#cbd5e1;">
+                    📌 <strong>自動入力された内容:</strong><br>
+                    ・店舗: ○○スーパー<br>
+                    ・合計金額: ¥1,280<br>
+                    ・分類: 食費
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDashboard() {
+            document.getElementById('login-card').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        }
+        function previewReceipt(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('receipt-img').src = e.target.result;
+                    document.getElementById('receipt-zone').style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+</body>
+</html>
